@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Epilogue:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M8 1L14 5v6L8 15 2 11V5L8 1z" fill="#111" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1>SMART HOME</h1>
+      <p>Control System v2.0</p>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">System</div>
+      <div class="nav-item active">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1" width="6" height="6" rx="1"/>
+          <rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/>
+          <rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
+        Dashboard
+        <span class="nav-dot" id="navDot"></span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="6"/><path d="M8 4.5v3.5l2.5 1.5"/>
+        </svg>
+        Activity
+      </div>
+
+      <div class="nav-label nav-sep">Devices</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/>
+        </svg>
+        Fan
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 2a4 4 0 0 1 3 6.8L10 10H6l-1-1.2A4 4 0 0 1 8 2z"/>
+          <path d="M6.5 10v1.5a1.5 1.5 0 0 0 3 0V10"/>
+        </svg>
+        Light
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="1" width="10" height="14" rx="1"/><path d="M6 6h4M6 9h4"/>
+        </svg>
+        Gate
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 4h12M2 4v8M14 4v8M8 4v8M2 12h12"/>
+        </svg>
+        Curtain
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <ellipse cx="8" cy="11" rx="5" ry="3"/><path d="M5 8V6M8 7V5M11 8V6"/>
+          <path d="M3 11v1.5M13 11v1.5"/>
+        </svg>
+        Cooker
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="ip-label">ESP32 Address</div>
+      <div class="ip-row">
+        <input type="text" id="esp32ip" value="192.168.0.100" placeholder="192.168.x.x"/>
+        <button class="btn-connect" onclick="connect()">Link</button>
+      </div>
+      <div class="conn-status">
+        <div class="conn-dot" id="connDot"></div>
+        <span id="connText">Not connected</span>
+      </div>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2>Overview</h2>
+      <p id="lastUpdated">Waiting for connection</p>
+    </div>
+    <div class="topbar-right">
+      <div class="sensor-chip">
+        <svg viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M5.5 1v4.5A2 2 0 1 0 7.5 7V1z"/>
+        </svg>
+        <span class="val" id="tempVal">--</span>
+        <span>°C</span>
+      </div>
+      <div class="sensor-chip">
+        <svg viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M5.5 1C5.5 1 2 5 2 7a3.5 3.5 0 0 0 7 0c0-2-3.5-6-3.5-6z"/>
+        </svg>
+        <span class="val" id="humVal">--</span>
+        <span>%</span>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <svg id="themeIcon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="7" cy="7" r="2.5"/>
+          <path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.9 2.9l1 1M10.1 10.1l1 1M2.9 11.1l1-1M10.1 2.9l1-1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Proxy warning banner -->
+    <div class="proxy-banner" id="proxyBanner">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v3M7 9.5v.5"/>
+      </svg>
+      <span><strong>Proxy not running.</strong> Open a terminal and run: <strong>node proxy.js</strong> — then click Link.</span>
+    </div>
+
+    <!-- Device grid: 3 columns -->
+    <div class="device-grid">
+
+      <!-- Fan -->
+      <div class="card" id="card-fan">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg id="fanSvg" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="9" cy="9" r="1.5"/>
+              <path d="M9 7.5C9 7.5 7.5 4 9 2s3.5 1.5 1.5 5.5"/>
+              <path d="M10.5 9C10.5 9 14 7.5 16 9s-1.5 3.5-5.5 1.5"/>
+              <path d="M9 10.5C9 10.5 10.5 14 9 16s-3.5-1.5-1.5-5.5"/>
+              <path d="M7.5 9C7.5 9 4 10.5 2 9s1.5-3.5 5.5-1.5"/>
+            </svg>
+          </div>
+          <span class="badge" id="fanBadge">Offline</span>
+        </div>
+        <div class="card-name">Ceiling Fan</div>
+        <div class="card-sub" id="fanSub">Auto mode — activates above 26 °C</div>
+        <div class="card-controls">
+          <button class="btn-action primary" onclick="sendCmd('/fan/on')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/><path d="M6 4v2.5l1.5 1"/></svg>
+            Turn on
+          </button>
+          <button class="btn-action danger" onclick="sendCmd('/fan/off')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+            Turn off
+          </button>
+        </div>
+      </div>
+
+      <!-- Light -->
+      <div class="card" id="card-bulb">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9 2a5 5 0 0 1 3 9l-1 1.5H7L6 11A5 5 0 0 1 9 2z"/>
+              <path d="M7 12.5v1a2 2 0 0 0 4 0v-1"/>
+            </svg>
+          </div>
+          <span class="badge" id="bulbBadge">Offline</span>
+        </div>
+        <div class="card-name">Room Light</div>
+        <div class="card-sub" id="bulbSub">Auto mode — activates on motion</div>
+        <div class="card-controls">
+          <button class="btn-action primary" onclick="sendCmd('/bulb/on')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/><path d="M6 4v2.5l1.5 1"/></svg>
+            Turn on
+          </button>
+          <button class="btn-action danger" onclick="sendCmd('/bulb/off')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+            Turn off
+          </button>
+        </div>
+      </div>
+
+      <!-- Gate -->
+      <div class="card" id="card-gate">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="2" width="12" height="15" rx="1"/>
+              <path d="M7 7h4M7 10h4"/>
+              <circle cx="12" cy="9" r="0.6" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <span class="badge" id="gateBadge">Offline</span>
+        </div>
+        <div class="card-name">Main Gate</div>
+        <div class="card-sub">Servo-controlled — keypad &amp; web access</div>
+        <div class="card-controls">
+          <button class="btn-action primary" onclick="sendCmd('/gate/open')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="8" height="6" rx="0.5"/><path d="M3 3V2M7 3V2"/></svg>
+            Open
+          </button>
+          <button class="btn-action" onclick="sendCmd('/gate/close')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="8" height="6" rx="0.5"/><path d="M3.5 6h5"/></svg>
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Motion -->
+      <div class="card" id="card-motion">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="9" cy="4.5" r="1.5"/>
+              <path d="M9 7v5M6.5 9l-2 3M11.5 9l2 3"/>
+            </svg>
+          </div>
+          <span class="badge" id="motionBadge">Offline</span>
+        </div>
+        <div class="card-name">Motion Sensor</div>
+        <div class="card-sub" id="motionSub">PIR sensor — passive infrared</div>
+        <div class="motion-big" id="motionBig">--</div>
+        <div class="motion-bar"><div class="motion-fill" id="motionFill"></div></div>
+      </div>
+
+      <!-- Curtain (NEW) -->
+      <div class="card" id="card-curtain">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M2 3h14M2 3v12M16 3v12M9 3v12M2 15h14"/>
+            </svg>
+          </div>
+          <span class="badge" id="curtainBadge">Offline</span>
+        </div>
+        <div class="card-name">Curtain</div>
+        <div class="card-sub" id="curtainSub">Servo-controlled curtain</div>
+        <div class="card-controls">
+          <button class="btn-action primary" onclick="sendCmd('/curtain/open')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 10V2M3 5l3-3 3 3"/></svg>
+            Open
+          </button>
+          <button class="btn-action" onclick="sendCmd('/curtain/close')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Cooker (NEW) -->
+      <div class="card" id="card-cooker">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="8" width="14" height="8" rx="1.5"/>
+              <path d="M5 8V6M9 8V5M13 8V6"/>
+              <circle cx="5" cy="5" r="1"/><circle cx="9" cy="4" r="1"/><circle cx="13" cy="5" r="1"/>
+            </svg>
+          </div>
+          <span class="badge" id="cookerBadge">Offline</span>
+        </div>
+        <div class="card-name">Cooker</div>
+        <div class="card-sub" id="cookerSub">Manual control only</div>
+        <div class="card-controls">
+          <button class="btn-action primary" onclick="sendCmd('/cooker/on')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/><path d="M6 4v2.5l1.5 1"/></svg>
+            Turn on
+          </button>
+          <button class="btn-action danger" onclick="sendCmd('/cooker/off')">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+            Turn off
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Camera + System Info -->
+    <div class="row-grid">
+      <div class="card">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="1.5" y="5" width="11" height="8" rx="1.5"/>
+              <path d="M12.5 8.5l4-2v5l-4-2z"/>
+              <circle cx="7" cy="9" r="1.8"/>
+            </svg>
+          </div>
+          <span class="badge on">Live</span>
+        </div>
+        <div class="card-name">Security Camera</div>
+        <div class="cam-wrap">
+          <img id="camImg" src="http://192.168.0.105:6677" alt="Camera feed" onerror="this.style.opacity='0.12'"/>
+          <div class="cam-rec"><div class="rec-dot"></div> REC</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="d-icon">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2" width="14" height="14" rx="2"/><path d="M6 6h6M6 9h6M6 12h4"/>
+            </svg>
+          </div>
+          <span class="badge tag-sys" style="font-family:'IBM Plex Mono',monospace;">System</span>
+        </div>
+        <div class="card-name">Device Info</div>
+        <div style="margin-top:16px;display:grid;gap:9px;">
+          <div class="info-row"><span>Board</span><span class="info-val">ESP32</span></div>
+          <div class="info-row"><span>ESP32 IP</span><span class="info-val" id="infoIP">--</span></div>
+          <div class="info-row"><span>Poll rate</span><span class="info-val">3 s</span></div>
+          <div class="info-row"><span>Fan ON/OFF</span><span class="info-val">26 °C / 25 °C</span></div>
+          <div class="info-row"><span>Motion timeout</span><span class="info-val">60 s</span></div>
+          <div class="info-row" style="border-bottom:none;"><span>Connection</span><span class="info-val" id="infoConn">--</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password / Gate Access (NEW) -->
+    <div class="pwd-section">
+      <div class="pwd-header">
+        <div class="d-icon" style="width:36px;height:36px;flex-shrink:0;">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="4" y="8" width="10" height="8" rx="1.5"/>
+            <path d="M6 8V6a3 3 0 0 1 6 0v2"/>
+            <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-name" style="font-size:0.88rem;margin-bottom:2px;">Remote Keypad Access</div>
+          <div class="card-sub" style="margin-bottom:0;font-size:0.72rem;">Send gate password to the Arduino controller</div>
+        </div>
+      </div>
+      <div class="pwd-row">
+        <input type="password" id="pwdInput" class="pwd-input" placeholder="Enter password (default: 1234)" maxlength="6"/>
+        <button class="btn-connect" onclick="sendPassword()">Send</button>
+      </div>
+      <div class="pwd-hint">On keypad: press <strong>#</strong> to submit · <strong>*</strong> to clear</div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="log-section">
+      <div class="log-header">
+        <h3>Activity Log</h3>
+        <button class="log-clear" onclick="clearLog()">Clear</button>
+      </div>
+      <div class="log-box" id="logBox">
+        <div class="log-entry">
+          <span class="log-time">--:--:--</span>
+          <span class="log-msg">Waiting for ESP32 connection</span>
+          <span class="log-tag tag-sys">SYS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="footer-team">
+        <strong>Smart Home Ltd.</strong><br>
+        O.G. Odhiambo &middot; Patrick Safari &middot; Mary Giovanni &middot; Charles Mwangi &middot; Erick Kamande &middot; Reinson Okoth
+      </div>
+      <div class="footer-build">ESP32 / Arduino IDE<br>UI v2.0</div>
+    </div>
+
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
